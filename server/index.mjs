@@ -1,6 +1,6 @@
 import { randomBytes } from 'node:crypto';
-import {ApiError, fail, token, hash, cookieHeader, withTransaction, actionForTree, treeSchema, expandBranches} from './tree-core.mjs';
-import { chmodSync, createReadStream, existsSync, lstatSync, mkdirSync, readdirSync, realpathSync } from 'node:fs';
+import {ApiError, fail, token, hash, cookieHeader, actionForTree, treeSchema, expandBranches} from './tree-core.mjs';
+import { chmodSync, createReadStream, mkdirSync, readdirSync, realpathSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import { createServer as createHttpServer } from 'node:http';
 import { isIP } from 'node:net';
@@ -59,15 +59,11 @@ function configuredOrigin(value) {
   return url;
 }
 
-function checkRequest(req, site, hosted = false) {
-  if (!hosted && !isLoopbackAddress(req.socket.remoteAddress)) fail(403, 'forbidden', 'This tree accepts local connections only.');
+function checkRequest(req, site) {
+  if (!isLoopbackAddress(req.socket.remoteAddress)) fail(403, 'forbidden', 'This tree accepts local connections only.');
   const host = req.headers.host?.toLowerCase();
   if (site) {
     const source = req.headers['x-real-ip'];
-    if (hosted && (req.headers['x-forwarded-host']?.toLowerCase() !== site.host ||
-        (req.method === 'POST' && req.headers.origin !== site.origin))) {
-      fail(403, 'forbidden', 'Open the original HTTPS invitation.');
-    }
     if (host !== site.host || req.headers['x-forwarded-proto'] !== 'https' || !isIP(source || '')) {
       fail(403, 'forbidden', 'Use the configured HTTPS site.');
     }
@@ -85,9 +81,6 @@ function makeRateLimiter(limits, clock) {
   const buckets = new Map();
   const normalized = {
     request: { count: limits.request?.count ?? 240, windowMs: limits.request?.windowMs ?? 60_000 },
-    assets: { count: 400, windowMs: 60_000 },
-    photoUpload: { count: 16, windowMs: 60_000 },
-    photoView: { count: 60, windowMs: 60_000 },
     create: { count: limits.create?.count ?? 12, windowMs: limits.create?.windowMs ?? 60_000 },
     mutation: { count: limits.mutation?.count ?? 60, windowMs: limits.mutation?.windowMs ?? 60_000 },
   };
@@ -199,7 +192,7 @@ function singleFrame(bytes, type) {
   return false;
 }
 
-async function normalizePhoto(dataUrl, compact = false) {
+async function normalizePhoto(dataUrl) {
   if (typeof dataUrl !== 'string' || dataUrl.length > Math.ceil(MAX_PHOTO_BYTES * 4 / 3) + 100) {
     fail(413, 'too_large', 'Photos must be 5 MB or smaller.');
   }
@@ -227,12 +220,12 @@ async function normalizePhoto(dataUrl, compact = false) {
     // Preserve the original tree's full photo budget. Each additional tree
     // reserves 12 × 96 KiB, even if a guest uploads an incompressible image.
     // 12 × 5 MiB + 24 × 12 × 96 KiB = 87 MiB inside a 96 MiB database.
-    const sizes=compact ? [[1200,82],[800,76],[512,71],[320,65]] : [[2048,84]];
+    const sizes=[[2048,84]];
     for (const [size,quality] of sizes) {
       const output=await sharp(bytes, {failOn:'error',limitInputPixels:16_777_216,animated:false})
         .rotate().resize({width:size,height:size,fit:'inside',withoutEnlargement:true})
         .webp({quality,effort:4}).toBuffer();
-      if(output.length && output.length<=(compact ? SELF_SERVICE_PHOTO_BYTES : MAX_PHOTO_BYTES)) return output;
+      if(output.length && output.length<=MAX_PHOTO_BYTES) return output;
     }
     fail(413,'too_large','Try a smaller photo or save the note without it.');
   } catch (error) {
@@ -241,146 +234,27 @@ async function normalizePhoto(dataUrl, compact = false) {
   }
 }
 
-// A hosted volume is marked at initial provisioning. Refuse to adopt a
-// browser-preview DB or silently replace a missing production database.
-export const TREE_APPLICATION_ID = 0x584d4153;
-export const HOSTED_TREE_LIMIT = 25;
-const CREATION_WINDOW = 60 * 60 * 1000;
-const CREATIONS_PER_HOUR = 10;
-const SELF_SERVICE_PHOTO_BYTES = 96 * 1024;
-
-// Version zero is the already deployed, single-tree database. Mark its
-// identity exactly once. No existing tree, key, note or cookie is rewritten.
-export function hostedVersion(db) {
-  const invalid=()=>{ throw new Error('This is not the dedicated hosted tree database.'); };
-  if(db.prepare('PRAGMA application_id').get().application_id!==TREE_APPLICATION_ID) invalid();
-  const version=db.prepare('PRAGMA user_version').get().user_version;
-  const count=db.prepare('SELECT count(*) AS n FROM trees').get().n;
-  if(count<1 || count>HOSTED_TREE_LIMIT) invalid();
-  if(version===0) {
-    if(count!==1 || db.prepare("SELECT 1 FROM sqlite_master WHERE name IN ('hosted_root','creations')").get()) invalid();
-  } else if(version===1) {
-    const root=db.prepare('SELECT tree_id FROM hosted_root WHERE singleton=1').get();
-    if(!root || !db.prepare('SELECT 1 FROM trees WHERE id=?').get(root.tree_id) ||
-       db.prepare('SELECT 1 FROM creations WHERE tree_id=?').get(root.tree_id) ||
-       db.prepare('SELECT count(*) AS n FROM creations WHERE tree_id IS NOT NULL').get().n!==count-1) invalid();
-  } else invalid();
-  if(db.prepare('PRAGMA foreign_key_check').get()) invalid();
-  return version;
-}
-
-function enableCreation(db) {
-  if(hostedVersion(db)===1) return;
-  db.exec(`
-    CREATE TABLE hosted_root (
-      singleton INTEGER PRIMARY KEY CHECK (singleton=1),
-      tree_id TEXT NOT NULL UNIQUE REFERENCES trees(id) ON DELETE RESTRICT
-    );
-    INSERT INTO hosted_root SELECT 1, id FROM trees;
-    CREATE TABLE creations (
-      initial_digest TEXT PRIMARY KEY NOT NULL CHECK(length(initial_digest)=64),
-      tree_id TEXT UNIQUE REFERENCES trees(id) ON DELETE SET NULL,
-      created_at INTEGER NOT NULL
-    );
-    PRAGMA user_version = 1;
-  `);
-  hostedVersion(db);
-}
-
-function createHostedTree(db, body, now) {
-  // An explicit, independent 256-bit owner key is generated in the browser.
-  // The retry receipt is the digest only. No create response ever contains a
-  // visit link, owner link, tree identifier, or other tree's contents.
-  const digest=body.ownerDigest;
-  if(Object.keys(body).length!==1 || typeof digest!=='string' || !/^[a-f0-9]{64}$/.test(digest)) {
-    fail(400,'invalid_request','Use Create My Own Tree to make a fresh private link.');
-  }
-  return withTransaction(db,()=>{
-    const since=now-CREATION_WINDOW;
-    db.prepare('DELETE FROM creations WHERE tree_id IS NULL AND created_at<=?').run(since);
-    const prior=db.prepare('SELECT tree_id FROM creations WHERE initial_digest=?').get(digest);
-    if(prior) {
-      if(prior.tree_id && db.prepare('SELECT 1 FROM trees WHERE id=? AND manage_hash=?').get(prior.tree_id,digest)) return 200;
-      fail(409,'retired_key','That private link has been replaced or retired. Start again.');
-    }
-    if(db.prepare('SELECT 1 FROM trees WHERE visit_hash=? OR manage_hash=?').get(digest,digest)) {
-      fail(409,'invalid_key','Choose a new private link.');
-    }
-    if(db.prepare('SELECT count(*) AS n FROM trees').get().n>=HOSTED_TREE_LIMIT) {
-      fail(409,'trees_full','All '+HOSTED_TREE_LIMIT+' trees are in use. Existing invitations still work.');
-    }
-    const recent=db.prepare('SELECT count(*) AS n, min(created_at) AS oldest FROM creations WHERE created_at>?').get(since);
-    if(recent.n>=CREATIONS_PER_HOUR) {
-      const retryAfter=Math.max(1,Math.ceil((recent.oldest-since)/1000));
-      fail(429,'creation_paused','Several trees were just made. Try again in '+Math.ceil(retryAfter/60)+' min.',{retryAfter});
-    }
-    const id=randomBytes(16).toString('hex'),visit=token();
-    db.prepare('INSERT INTO trees (id, visit_key, visit_hash, manage_hash, created_at) VALUES (?, ?, ?, ?, ?)')
-      .run(id,visit,hash(visit),digest,now);
-    db.prepare('INSERT INTO creations (initial_digest,tree_id,created_at) VALUES (?,?,?)').run(digest,id,now);
-    return 201;
-  });
-}
-
-function openHostedDatabase(path, firstDigest, clock) {
-  if (path === ':memory:') throw new Error('Hosted trees require persistent storage.');
-  const fresh = !existsSync(path);
-  if (fresh) {
-    if (typeof firstDigest !== 'string' || !/^[0-9a-f]{64}$/.test(firstDigest)) {
-      throw new Error('A new volume requires the initial owner digest. Check the mounted volume first.');
-    }
-  } else {
-    if (!lstatSync(path).isFile()) throw new Error('Expected an existing regular tree database.');
-    const check = new DatabaseSync(path,{readOnly:true});
-    try {
-      hostedVersion(check);
-    } finally { check.close(); }
-  }
-  const db = createDatabase(path);
-  try {
-    const pageSize = db.prepare('PRAGMA page_size').get().page_size;
-    db.exec('PRAGMA max_page_count = ' + Math.floor(96*1024*1024/pageSize) + ';' +
-      'PRAGMA wal_autocheckpoint = 512; PRAGMA journal_size_limit = 8388608; PRAGMA synchronous = FULL;');
-    withTransaction(db,()=>{
-      if(fresh) {
-        const visit=token();
-        db.exec('PRAGMA application_id = '+TREE_APPLICATION_ID);
-        db.prepare('INSERT INTO trees (id, visit_key, visit_hash, manage_hash, created_at) VALUES (?, ?, ?, ?, ?)')
-          .run(randomBytes(16).toString('hex'),visit,hash(visit),firstDigest,clock());
-      }
-      enableCreation(db);
-    });
-    return db;
-  } catch (error) { db.close(); throw error; }
-}
-
 export function createServer(options = {}) {
   const dbPath = options.dbPath || resolve(process.cwd(), '.data', 'trees.sqlite');
   const site=configuredOrigin(options.origin);
   const pendingLinks=new Map();
   const publicDir = options.publicDir || resolve(import.meta.dirname, '..', 'public');
-  const hosted = options.railway === true;
-  if (hosted && (!site || !options.dbPath)) throw new Error('An exact HTTPS origin and mounted database are required.');
   const allowedFiles = publicAllowlist(publicDir);
   const clock = options.clock || Date.now;
-  const db = hosted ? openHostedDatabase(dbPath,options.firstOwnerDigest,clock) : createDatabase(dbPath);
-  let largeUpload = false;
-  let outgoingPhotos = 0;
+  const db = createDatabase(dbPath);
   const limit = makeRateLimiter({
-    ...(hosted ? {create:{count:4,windowMs:10*60_000}} : {}),
     ...options.rateLimits
   }, clock);
   let closing = false;
 
   const server = createHttpServer((req, res) => {
     secureHeaders(res);
-    if (hosted) res.setHeader('Strict-Transport-Security','max-age=31536000');
     void handle(req, res).catch((error) => {
       if (res.headersSent) {
         res.destroy();
         return;
       }
-      if (hosted && error?.errcode===13) {
+      if (error?.errcode===13) {
         req.resume();
         return sendJson(res,507,{error:{code:'storage_limit',message:'Tree storage is full. Try saving without a photo.'}});
       }
@@ -399,19 +273,8 @@ export function createServer(options = {}) {
     try { url = new URL(req.url, `http://${req.headers.host || '127.0.0.1'}`); }
     catch { return sendJson(res, 400, { error: { code: 'invalid_path', message: 'The request path is invalid.' } }); }
 
-    if (hosted) {
-      const health = req.method === 'GET' && req.url === '/healthz';
-      if (!health || req.headers.host !== 'healthcheck.railway.app') checkRequest(req,site,true);
-      if (health) {
-        db.prepare('SELECT 1 FROM trees LIMIT 1').get();
-        return sendJson(res,200,{ok:true});
-      }
-      // Several visitors may share a home's IP address. Loading artwork
-      // must not consume their budget for notes or private photo access.
-      if (!url.pathname.startsWith('/api/')) limit(req,'assets');
-    }
     if (url.pathname.startsWith('/api/')) {
-      if (!hosted) checkRequest(req,site);
+      checkRequest(req,site);
       if (url.search || url.hash) fail(400, 'invalid_path', 'Use a JSON request body.');
       if (url.pathname !== '/api/trees' && url.pathname !== '/api/tree') {
         req.resume();
@@ -425,10 +288,6 @@ export function createServer(options = {}) {
       if (url.pathname === '/api/trees') {
         limit(req, 'create');
         const body = await readJsonBody(req,512);
-        if(hosted) {
-          const status=createHostedTree(db,body,clock());
-          return sendJson(res,status,{created:true});
-        }
         if (Object.keys(body).length !== 0) fail(400, 'invalid_request', 'Creating a tree does not take options.');
         const treeId = randomBytes(16).toString('hex');
         const visit = token();
@@ -439,28 +298,11 @@ export function createServer(options = {}) {
         return sendJson(res, 201, { visit, manage }, { 'Set-Cookie': cookieHeader(treeId, guest, Boolean(site)) });
       }
       limit(req, 'request');
-      // A free container has 0.5 GB RAM. Accept a single large or chunked
-      // body during image decoding. Keep ordinary note reads responsive.
-      const large = hosted && (!req.headers['content-length'] || Number(req.headers['content-length'])>65536);
-      if (large && largeUpload) fail(429,'busy','Another photo is saving. Please try again in a moment.',{retryAfter:2});
-      if (large) largeUpload=true;
       const newCookies = [];
-      let result;
-      try {
-        const body = await readJsonBody(req);
-        const action = body.action;
-        if (['save', 'hide', 'restore', 'remove', 'photos', 'rotateVisit', 'prepareManage', 'rotateManage', 'discardEmpty'].includes(action)) limit(req, 'mutationOnly');
-        if(hosted && action==='save' && typeof body.photo==='string' && body.photo.startsWith('data:')) limit(req,'photoUpload');
-        if (hosted && action==='photo') {
-          limit(req,'photoView');
-          if (outgoingPhotos>=6) fail(429,'busy','Please try the photo again in a moment.',{retryAfter:2});
-          outgoingPhotos++;
-          res.once('close',()=>{outgoingPhotos--;});
-        }
-        result = await actionForTree(db, req, body, newCookies, clock, Boolean(site), pendingLinks, hosted, normalizePhoto);
-      } finally {
-        if (large) largeUpload=false;
-      }
+      const body = await readJsonBody(req);
+      const action = body.action;
+      if (['save', 'hide', 'restore', 'remove', 'photos', 'rotateVisit', 'prepareManage', 'rotateManage', 'discardEmpty'].includes(action)) limit(req, 'mutationOnly');
+      const result = await actionForTree(db, req, body, newCookies, clock, Boolean(site), pendingLinks, false, normalizePhoto);
       const headers = newCookies.length ? { 'Set-Cookie': newCookies } : {};
       if (result && typeof result === 'object' && Buffer.isBuffer(result.binary)) {
         res.writeHead(200, { ...headers, 'Content-Type': result.type, 'Content-Length': result.binary.length, 'X-Content-Type-Options': 'nosniff' });
@@ -491,19 +333,11 @@ export function createServer(options = {}) {
       stream.on('end', () => resolveBytes(Buffer.concat(chunks)));
       stream.on('error', rejectBytes);
     });
-    if (hosted && pathname === '/index.html') {
-      bytes=Buffer.from(bytes.toString('utf8').replace('<html lang="en">','<html lang="en" data-hosted>'));
-    }
     res.writeHead(200, { 'Content-Type': asset.type, 'Content-Length': bytes.length });
     if (req.method === 'HEAD') return res.end();
     return res.end(bytes);
   }
 
-  if (hosted) {
-    server.requestTimeout=45_000;
-    server.headersTimeout=15_000;
-    server.maxConnections=64;
-  }
   server.on('close', () => {
     if (!closing) {
       closing = true;

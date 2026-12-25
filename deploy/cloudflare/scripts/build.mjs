@@ -1,11 +1,15 @@
-import {sources} from '../../railway/prepare.mjs';
 import {readFile,writeFile,mkdir,realpath,lstat,readdir} from 'node:fs/promises';
 import {join,resolve,dirname} from 'node:path';
 const root=resolve(import.meta.dirname,'../../..');
 const build=resolve(import.meta.dirname,'../build');
 await mkdir(build,{recursive:true});
 if(await realpath(build)!==build) throw Error('Unexpected build directory');
-const files=sources.filter(s=>s.startsWith('public/')).map(s=>s.slice(7));
+// Only the browser application and its assets belong in the Pages bundle.
+const files=[
+  'index.html','locale.js','app.js','style.css','scene.js','ornaments.js','tree.js',
+  ...['curtain.jpg','fringe.svg','paper.svg','room.glb','room.jpg','three.js','wenkai.woff2','WenKai-OFL.txt'].map(file=>'assets/'+file),
+  ...['bauble','horse','bell','drop','stocking','snowflake','cottage','letter'].map(style=>'assets/ornaments/'+style+'.webp')
+];
 for(const item of await readdir(build,{recursive:true,withFileTypes:true})){
   if(item.isSymbolicLink()||!item.isDirectory()&&!files.concat('_headers').includes(join(item.parentPath,item.name).slice(build.length+1)))throw Error('Unexpected build contents');
 }

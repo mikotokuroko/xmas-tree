@@ -42,7 +42,6 @@ For a tree that friends can reach from other devices, see the [Cloudflare setup]
 | [art](art) | [Editable 3D fir](art/ChristmasFir360.blend), original room, Blender scripts and asset tools |
 | [server](server) | Node.js service, SQLite storage, permissions, photos and moderation |
 | [deploy/cloudflare](deploy/cloudflare) | Pages gateway and SQLite-backed Durable Object |
-| [deploy/railway](deploy/railway) | Optional Node service packaging for a persistent volume |
 | [tests](tests) | Isolated service, recovery and browser tests with synthetic data |
 
 Run `npm test` for the service tests. For the browser tests, install Chromium and WebKit with `npx playwright install chromium webkit`, then run `npm run test:browser` and `npm run test:webkit`. Run `npm run package` with Python 3 installed to refresh the standalone HTML after changing browser files.

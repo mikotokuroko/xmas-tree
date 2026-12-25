@@ -12,11 +12,7 @@
     "test:webkit": "node tests/visit.mjs --webkit",
     "test:previews": "node tests/preview.mjs",
     "art:pack": "node art/pack_ornaments.mjs",
-    "preview:movie": "node tests/walkthrough.mjs",
-    "stage:railway": "node deploy/railway/prepare.mjs",
-    "test:hosted": "node tests/hosted-visit.mjs",
-    "test:hosted:webkit": "node tests/hosted-visit.mjs --webkit",
-    "test:capacity": "node tests/hosted-budget.mjs"
+    "preview:movie": "node tests/walkthrough.mjs"
   },
   "dependencies": { "sharp": "0.35.5" },
   "devDependencies": { "playwright": "1.64.1" }
