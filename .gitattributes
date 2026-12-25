@@ -1,0 +1,10 @@
+* text=auto
+*.blend binary
+*.glb binary
+*.woff2 binary
+*.mp4 binary
+*.webp binary
+*.jpg binary
+*.png binary
+Christmas-Tree.html linguist-generated=true
+public/assets/three.js linguist-vendored=true

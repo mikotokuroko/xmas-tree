@@ -1,0 +1,23 @@
+{
+  "name": "the-christmas-tree",
+  "version": "1.0.0",
+  "description": "A sign-in-free Christmas tree with illustrated ornaments, private notes and owner moderation.",
+  "private": true,
+  "engines": { "node": ">=24.0.0" },
+  "scripts": {
+    "start": "node server/index.mjs",
+    "package": "python3 art/package_preview.py",
+    "test": "node --test tests/*.test.mjs",
+    "test:browser": "node tests/visit.mjs",
+    "test:webkit": "node tests/visit.mjs --webkit",
+    "test:previews": "node tests/preview.mjs",
+    "art:pack": "node art/pack_ornaments.mjs",
+    "preview:movie": "node tests/walkthrough.mjs",
+    "stage:railway": "node deploy/railway/prepare.mjs",
+    "test:hosted": "node tests/hosted-visit.mjs",
+    "test:hosted:webkit": "node tests/hosted-visit.mjs --webkit",
+    "test:capacity": "node tests/hosted-budget.mjs"
+  },
+  "dependencies": { "sharp": "0.35.5" },
+  "devDependencies": { "playwright": "1.64.1" }
+}

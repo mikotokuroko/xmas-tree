@@ -1,0 +1,17 @@
+{
+  "name": "xmas-tree-web",
+  "pages_build_output_dir": "./public",
+  "compatibility_date": "2026-10-23",
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "TREES",
+        "class_name": "ChristmasTree",
+        "script_name": "xmas-tree-service"
+      }
+    ]
+  },
+  "vars": {
+    "SITE_ORIGIN": "https://your-tree.example.invalid"
+  }
+}

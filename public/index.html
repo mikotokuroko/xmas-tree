@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="theme-color" content="#192f40">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <title>The Christmas Tree</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="data:,">
+</head>
+<body>
+<svg class="definitions" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <clipPath id="ribbon-edge" clipPathUnits="objectBoundingBox">
+      <path d="M0 0H1V.082L.979 .102L.966 .091Q.868 .148 .768 .091L.76 .106L.75 .097L.735 .106L.726 .091Q.625 .15 .523 .091L.516 .106L.502 .098L.488 .106L.48 .091Q.38 .15 .275 .091L.267 .106L.252 .098L.238 .106L.23 .091Q.124 .15 .029 .091L.016 .104L0 .082Z"/>
+    </clipPath>
+    <clipPath id="hem-edge" clipPathUnits="objectBoundingBox">
+      <path d="M0 0H1V.985Q.925 1.002 .86 .986Q.72 1.008 .52 .987Q.35 1.006 .21 .987Q.1 1.005 0 .987Z"/>
+    </clipPath>
+  </defs>
+  <symbol id="i-cross" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-replay" viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 1.8 6.4M4 5.5V11h5.5"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><g fill="currentColor" stroke="none"><circle cx="4.6" cy="12" r="1.65"/><circle cx="12" cy="12" r="1.65"/><circle cx="19.4" cy="12" r="1.65"/></g></symbol>
+  <symbol id="i-die" viewBox="0 0 32 32">
+    <g stroke="#704125" stroke-width="1.35" stroke-linejoin="round">
+      <path fill="#efd0a0" d="M3.5 9 16 16v13.7L4.8 23.5Q3.5 22.8 3.5 21.5Z"/>
+      <path fill="#ce9c67" d="M28.5 9 16 16v13.7l11.2-6.2q1.3-.7 1.3-2Z"/>
+      <path fill="#fff2d4" d="M3.5 9 14.8 2.7q1.2-.7 2.4 0L28.5 9 16 16Z"/>
+    </g>
+    <g fill="#653425" stroke="none">
+      <ellipse cx="16" cy="9" rx="2.55" ry="1.6" fill="#9b3e32"/>
+      <g transform="matrix(.82 .46 0 1 3.5 9)">
+        <circle cx="3.5" cy="3.5" r="1.44"/><circle cx="7.6" cy="6.9" r="1.44"/><circle cx="11.6" cy="10.4" r="1.44"/>
+      </g>
+      <g transform="matrix(.82 -.46 0 1 16 16)">
+        <circle cx="3.7" cy="3.4" r="1.42"/><circle cx="11.5" cy="3.4" r="1.42"/><circle cx="7.6" cy="6.9" r="1.42"/>
+        <circle cx="3.7" cy="10.3" r="1.42"/><circle cx="11.5" cy="10.3" r="1.42"/>
+      </g>
+    </g>
+  </symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M20.5 12H3.7m7.7-7.7L3.7 12l7.7 7.7" stroke-width="1.9"/></symbol>
+  <symbol id="i-note" viewBox="0 0 28 28">
+    <g stroke-linecap="round" stroke-linejoin="round" stroke-width="1.2">
+      <rect x="2.25" y="5.65" width="23.5" height="16.7" rx="1.8" fill="#f9e8bc" stroke="#ffeecb"/>
+      <path d="m3.2 21.35 8.2-7.8m13.4 7.8-8.2-7.8" stroke="#ba8b55"/>
+      <path d="m2.95 7.2 9.9 8q1.15.85 2.3 0l9.9-8" fill="#fff6d9" stroke="#936139"/>
+      <circle cx="14" cy="15" r="3.35" fill="#a43f30" stroke="#713127" stroke-width=".85"/>
+      <path d="m14 12.6.65 1.75 1.7.65-1.7.65L14 17.4l-.65-1.75-1.7-.65 1.7-.65Z" fill="#ffe2a1" stroke="none"/>
+    </g>
+  </symbol>
+  <symbol id="i-photo" viewBox="0 0 24 24"><rect x="2.5" y="4" width="19" height="16" rx="2"/><path d="m3 16 6-6 6 6 3-3 3 3"/><circle cx="16" cy="9" r="1.6"/></symbol>
+  <symbol id="i-fir" viewBox="0 0 24 28">
+    <path d="M10.5 21h3v5h-3z" fill="#9c6d42" stroke="#694628" stroke-width=".65"/>
+    <g stroke-linejoin="round" stroke="#294832" stroke-width=".85">
+      <path d="M12 7q-1 6-10 15 5 2 10 1 5 1 10-1-9-9-10-15Z" fill="#255341"/>
+      <path d="M12 5q-2 6-8 12 4 1.5 8 1 4 .5 8-1-6-6-8-12Z" fill="#3b694e"/>
+      <path d="m12 4-6 8q6 2 12 0Z" fill="#527b56"/>
+    </g>
+    <path d="M6 15.4q5 1 10.4-4M5 20.5q9 1 13-3.5" stroke="#e1bf73" stroke-width="1" fill="none"/>
+    <path fill="#ebbb55" stroke="#906027" stroke-width=".62" d="m12 .7 1.1 2.5 2.8.3-2 1.9.5 2.7L12 6.8 9.6 8l.5-2.6-2-1.9 2.8-.3Z"/>
+    <g fill="#b24236" stroke="#ffdc9a" stroke-width=".4"><circle cx="12" cy="10.6" r="1.28"/><circle cx="14.8" cy="15.7" r="1.4"/><circle cx="9" cy="18.7" r="1.45"/></g>
+  </symbol>
+  <symbol id="i-make" viewBox="0 0 32 32">
+    <use href="#i-fir" x="1" y="1" width="25" height="29"/>
+    <circle cx="23.7" cy="22.6" r="7.2" fill="#81382e" stroke="#fff0cb" stroke-width="1.2"/>
+    <path d="M23.7 18.8v7.6m-3.8-3.8h7.6" fill="none" stroke="#fff4da" stroke-width="1.8" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="i-hang" viewBox="0 0 32 32">
+    <g fill="none" stroke="#f8d994" stroke-width="1.3">
+      <path d="M13.6 8c-6.9-9 7.4-8 1 0"/><path fill="#c59d5f" d="m10.6 7 6.8-.2.5 4-7.4.2Z"/>
+      <circle cx="14" cy="19" r="10.2" fill="#ac3e31"/>
+      <path d="M5 15q8-10 17.8 0M6 25q6 4 15.3.8" stroke="#dd7b56"/>
+      <path d="M14 10.5 15.6 17l5.4-3.4-4.7 4.7 5.3.7-5.6 1 3.8 4.6-4.4-3.4L14 28l-1.5-6.8-4.7 3.5 3.5-4.6L5 19l6.6-.9L7.9 14l4.7 2.9Z" fill="#ffe4a2" stroke="none"/>
+    </g>
+    <circle cx="24.5" cy="9" r="6.5" fill="#214837" stroke="#f8dfad" stroke-width="1.3"/>
+    <path d="M24.5 5.7v6.6m-3.3-3.3h6.6" stroke="#fff0c8" stroke-width="1.7"/>
+  </symbol>
+  <symbol id="i-download" viewBox="0 0 28 28">
+    <rect x="2.8" y="4" width="22.4" height="19" rx="2.3" stroke="#38543e" stroke-width="1.45" fill="#fff5d8"/>
+    <circle cx="9" cy="10" r="2.2" fill="#d19a42" stroke="none"/>
+    <path d="m4 20 6-6 3 2.2 5.5-6.2 5.7 6.5V22H4Z" fill="#487258" stroke="none"/>
+    <path d="M19.6 13v12m-5-5 5 5 5-5" stroke="#fff5d8" stroke-width="5"/>
+    <path d="M19.6 13v12m-5-5 5 5 5-5" stroke="#8c3529" stroke-width="2.35"/>
+  </symbol>
+  <symbol id="i-sendvisit" viewBox="0 0 28 28">
+    <path d="M14 17V3m-5.1 5.2L14 3l5.1 5.2M8 12H5.6Q3.5 12 3.5 14.2v8.5Q3.5 25 6 25h16q2.5 0 2.5-2.3v-8.5Q24.5 12 22 12h-2" stroke-width="1.85"/>
+  </symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5q-2 0-2 2v10q0 1 2 1"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12Q12-3 22 12 12 27 2 12Z"/><circle cx="12" cy="12" r="3.4"/></symbol>
+  <symbol id="i-blind" viewBox="0 0 24 24"><path d="M3 3l18 18M9.5 5q7.5-2 12.5 7l-3 4M5 8l-3 4q5 8 13.5 6M9 10q-1 5 4.5 5"/></symbol>
+  <symbol id="i-renew" viewBox="0 0 24 24"><path d="M20 9A8.5 8.5 0 0 0 4 9M20 3.8V9h-5.5M4 15a8.5 8.5 0 0 0 16 0M4 20.2V15h5.5"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3.5 6.2h17m-15 0 .9 13q.1 1.8 2 1.8h7.2q1.9 0 2-1.8l.9-13M9 6V3h6v3m-5.2 4v6.8m4.4-6.8v6.8"/></symbol>
+  <symbol id="i-pencil" viewBox="0 0 24 24"><path d="m4 15 12-12q1.5-1.5 4.5 1.5 1.5 1.5 0 3L8 20l-5 1Zm10-10 5 5M4 15l4 5"/></symbol>
+  <symbol id="i-tap" viewBox="0 0 32 32"><path fill="#f6e1b5" stroke="#442e22" stroke-width="1.2" d="M12.7 19.2V8.8c0-3.9 4.4-3.9 4.4 0v6q2.5-2 4.1.9 2.9-1.3 4 1 3.9-.2 3.1 4.2L25.9 29H14L6.7 19c-2-2.8.9-5.2 3.1-3Z"/><path d="m8.2 9.4-3-.3m4.7-4L7.5 2.8M15 3V1m5 4 2.3-2.4m.3 6.3 3.3-.7" stroke="#f5d695" stroke-width="1.5"/></symbol>
+  <symbol id="i-turn" viewBox="0 0 28 28"><path d="m14 3-5 7h2l-5 7h16l-5-7h2zM14 17v3"/><path d="M5 14c-2 1-3 2.3-3 4 0 3.1 5.4 5.5 12 5.5s12-2.4 12-5.5c0-1.7-1-3-3-4M17 20l-3 3.5 3.7 2.8"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.2"/><ellipse cx="12" cy="12" rx="4.3" ry="9.2"/><path d="M3 12h18M5 6.8q7 3 14 0M5 17.2q7-3 14 0"/></symbol>
+  <symbol id="i-ownerkey" viewBox="0 0 24 24"><circle cx="7.5" cy="8" r="5"/><path d="m11 11.5 9.5 9.5m-6-6 3-3m.5 6.5 3-3"/><circle cx="6.5" cy="7" r=".8"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7"/></symbol>
+  <symbol id="i-sprig" viewBox="0 0 64 23">
+    <g stroke="currentColor" fill="none" stroke-linecap="round">
+      <path d="M2 19Q29 17 61 3m-46 14L7 11m16 4L13 6m19 6L23 2m17 7-8-7m14 5-5-5M10 18l14 3m-6-5 14 3m-5-5 16 2m-8-5 14 2m-4-6 11 2" />
+      <path d="M6 19l9-1m4-2-8-5m14 4-6-6m9 5-5-5m13 2-6-6m13 4-5-6M15 17l11 3m0-6 11 3m-4-5 13 2m-4-5 8 2" stroke-width=".75"/>
+    </g>
+    <g fill="#9a3d38" stroke="#6b342c" stroke-width=".55"><circle cx="48" cy="7" r="2.5"/><circle cx="52" cy="4.2" r="2.2"/><circle cx="53.6" cy="8" r="2.2"/></g>
+  </symbol>
+</svg>
+<main id="stage" aria-label="Christmas tree">
+  <div id="portrait">
+  <div id="painting">
+    <div id="room" aria-hidden="true"></div>
+    <div id="spots" role="group" aria-label="Branches" hidden></div>
+  </div>
+  <div id="curtains" aria-hidden="true">
+    <div class="panel left"><div class="hem"></div></div>
+    <div class="panel right"><div class="hem"></div></div>
+    <div class="valance"></div>
+    <div class="latch"></div>
+  </div>
+  <button id="open" aria-label="Tap the gold star to open the curtains" title="Open the curtains"><span><svg class="icon" aria-hidden="true"><use href="#i-tap"/></svg></span></button>
+  </div>
+  <div id="treeTitle" hidden><bdi id="treePossessive" dir="auto"></bdi><span>Christmas Tree</span></div>
+  <div id="previewLabel" hidden>Sample tree</div>
+  <section id="actions" aria-label="Tree actions" hidden>
+    <button id="replay" class="round" aria-label="Replay the curtain opening" title="Replay the opening"><svg class="icon"><use href="#i-replay"/></svg></button>
+    <button id="decorate" class="primary" aria-label="Hang a decoration"></button>
+    <button id="turn" class="round" type="button" aria-label="Turn to the back" title="Turn to the back" aria-pressed="false" hidden><svg class="icon" aria-hidden="true"><use href="#i-turn"/></svg></button>
+    <button id="more" class="round" aria-label="Tree options" title="Tree options"><svg class="icon"><use href="#i-more"/></svg></button>
+  </section>
+  <div id="hint" hidden></div>
+  <button type="button" id="makeOwn" class="secondary corner" aria-haspopup="dialog" hidden></button>
+  <button type="button" id="exportTree" class="secondary corner" hidden></button>
+  <p role="status" aria-live="polite" id="status" class="sr"></p>
+</main>
+<dialog id="editor" aria-labelledby="editorTitle" class="paper">
+  <form id="noteForm">
+    <button class="close" type="button" aria-label="Close"><svg class="icon"><use href="#i-cross"/></svg></button>
+    <h1 id="editorTitle">Choose an ornament</h1>
+    <fieldset>
+      <legend class="sr">Ornament style</legend>
+      <div id="styles"></div>
+      <div class="style-caption">
+        <span id="styleName" aria-live="polite"></span>
+        <button type="button" id="random" title="Surprise me" aria-label="Surprise me"><svg class="icon" aria-hidden="true"><use href="#i-die"/></svg></button>
+      </div>
+    </fieldset>
+    <label class="field" for="message">Your note</label>
+    <textarea id="message" name="message" required maxlength="1000" rows="3" placeholder="Write a Christmas wish…" dir="auto"></textarea>
+    <label class="field" for="signature">Signed <small>(optional)</small></label>
+    <input id="signature" name="signature" maxlength="60" placeholder="Anonymous" autocomplete="off" dir="auto">
+    <div id="uploadArea">
+      <input type="file" id="photoFile" accept="image/jpeg,image/png,image/webp" hidden>
+      <div class="upload-row">
+        <img class="thumbnail" id="thumbnail" alt="Attached photo" hidden>
+        <button type="button" id="addPhoto" class="text-button" aria-label="Add a photo"></button>
+        <button type="button" id="removePhoto" class="text-button danger" hidden>Remove photo</button>
+        <small id="uploadGuide">JPG, PNG, WebP · 5 MB</small>
+      </div>
+      <p class="error" role="alert" id="photoError"></p>
+    </div>
+    <div id="audienceRow">
+      <label class="field" for="audience">Who can see the note and photo?</label>
+      <select name="audience" id="audience" aria-describedby="audienceHint">
+        <option value="everyone">Everyone with the visit link</option>
+        <option value="owner">Only the tree owner and me</option>
+      </select>
+      <p class="fine-print" id="audienceHint" role="status" hidden>The ornament stays visible.</p>
+    </div>
+    <p class="error" role="alert" id="editorError"></p>
+    <button class="primary wide" id="save">Hang on this branch</button>
+    <button class="text-button wide" type="button" id="retryBranch" hidden>Choose a different branch</button>
+  </form>
+</dialog>
+<dialog id="reader" class="paper" aria-labelledby="readerTitle">
+  <button class="close" type="button" aria-label="Close"><svg class="icon"><use href="#i-cross"/></svg></button>
+  <div id="keepsake" aria-hidden="true"></div>
+  <h1 id="readerTitle">A Christmas note</h1>
+  <div id="visibility" class="fine-print" hidden></div>
+  <div id="photoView" hidden><img id="photo" alt="Photo attached to the note" hidden><p id="photoState" role="status"></p><button id="retryPhoto" type="button" class="text-button" hidden>Try loading the photo again</button></div>
+  <p id="words" dir="auto"></p>
+  <p id="signed" dir="auto"></p>
+  <div class="flourish" aria-hidden="true"><svg><use href="#i-sprig"/></svg><i></i><svg><use href="#i-sprig"/></svg></div>
+  <button id="edit" type="button" class="primary wide">Edit decoration</button>
+  <section id="moderate" aria-label="Owner controls" hidden>
+    <button id="hide" type="button" class="secondary">Hide</button>
+    <button id="remove" type="button" class="secondary danger">Remove</button>
+  </section>
+  <p class="error" role="alert" id="readerError"></p>
+</dialog>
+<dialog id="options" class="paper" aria-labelledby="optionsTitle">
+  <button class="close" type="button" aria-label="Close"><svg class="icon"><use href="#i-cross"/></svg></button>
+  <button id="localeSwitch" type="button" class="text-button" aria-label="简体中文" title="简体中文"><svg class="icon" aria-hidden="true"><use href="#i-globe"/></svg></button>
+  <div id="startArt" aria-hidden="true" hidden></div>
+  <h1 id="optionsTitle" tabindex="-1">Your tree</h1>
+  <p id="optionsIntro"></p>
+  <div id="nameLine" class="link-line" hidden>
+    <input id="nickname" maxlength="24" placeholder="Nickname (optional)" aria-label="Tree nickname visible to guests (optional)" autocomplete="off" dir="auto">
+    <button id="saveName" class="secondary icon-action" aria-label="Save tree nickname" title="Save tree nickname" hidden><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </div>
+  <div id="invitation" hidden>
+    <p class="local-warning" id="localWarning" hidden>Links work on this Mac only.</p>
+    <div class="link-section" id="visitOptions">
+      <h2>Visit link</h2>
+      <p class="fine-print">Share with friends.</p>
+      <div class="link-line">
+        <input id="visitLink" type="text" readonly aria-label="Visit link" spellcheck="false">
+        <button id="copyVisit" class="secondary" aria-label="Copy visit link">Copy</button>
+      </div>
+      <button id="rotateVisit" class="text-button" hidden>Replace visit link</button>
+    </div>
+    <div id="ownerOptions" hidden>
+      <div class="link-section">
+        <h2><svg class="icon"><use href="#i-lock"/></svg><span id="ownerHeading">Private link</span></h2>
+        <p class="fine-print" id="ownerGuide">Save this for yourself. It grants full access.</p>
+        <div class="link-line">
+          <input id="manageLink" type="password" aria-label="Private manage link" readonly autocomplete="off" spellcheck="false">
+          <button id="copyManage" class="secondary" aria-label="Copy private manage link">Copy</button>
+        </div>
+        <div class="link-tools"><button id="revealManage" class="text-button">Show link</button><button id="rotateManage" class="text-button">Replace manage link</button></div>
+      </div>
+      <div class="link-section" id="photoSettings">
+        <label class="check"><input type="checkbox" id="allowPhotos">Allow new photos</label>
+        <p class="fine-print sr">Turning this off keeps existing photos and their audiences.</p>
+      </div>
+      <div class="link-section" id="hiddenList" hidden>
+        <h2>Hidden ornaments</h2>
+        <p class="fine-print sr">Open a hidden ornament to restore or remove it.</p>
+        <div id="hiddenItems"></div>
+      </div>
+      <button type="button" id="discard" class="text-button danger" hidden>Discard empty tree</button>
+    </div>
+  </div>
+  <div id="offlineOptions" hidden>
+    <button id="showcase" type="button" class="secondary wide"></button>
+    <p class="fine-print">For shared links, open Shared-Tree.command on this Mac.</p>
+  </div>
+  <div id="newTreeInfo" class="sr" hidden>
+    <div class="flourish" aria-hidden="true"><svg><use href="#i-sprig"/></svg><i></i><svg><use href="#i-sprig"/></svg></div>
+    <p class="fine-print">No sign-in needed. Keep your private link safe. It’s the only way back to your owner controls.</p>
+    <p class="fine-print" id="siteLimit">This free site holds 25 trees. Photos are resized. Visits may pause if the free allowance runs out.</p>
+  </div>
+  <div class="option-actions">
+    <button id="done" class="primary icon-action" aria-label="Back to the tree" title="Back to the tree"><svg class="icon" aria-hidden="true"><use href="#i-back"/></svg></button>
+    <button type="button" id="newFromOptions" class="secondary" hidden></button>
+    <button type="button" id="exportOption" class="secondary" hidden></button>
+    <button id="create" class="primary" hidden></button>
+  </div>
+  <p id="optionsStatus" role="status" aria-live="polite"></p>
+  <p class="error" role="alert" id="optionsError"></p>
+</dialog>
+<dialog id="exportCard" class="paper" aria-labelledby="cardHeading">
+  <header>
+    <h1 class="sr" id="cardHeading">Save or share your tree</h1>
+    <div class="flourish" aria-hidden="true"><svg><use href="#i-sprig"/></svg><i></i><svg><use href="#i-sprig"/></svg></div>
+    <button class="close" type="button" aria-label="Close"><svg class="icon" aria-hidden="true"><use href="#i-cross"/></svg></button>
+  </header>
+  <div id="cardFrame" aria-busy="true">
+    <svg class="icon" id="cardFir" aria-hidden="true"><use href="#i-fir"/></svg>
+    <img id="cardPreview" alt="Preview of the tree PNG" hidden>
+    <button type="button" class="secondary" id="cardRetry" hidden></button>
+  </div>
+  <div class="card-actions">
+    <button type="button" class="secondary" id="savePng" disabled></button>
+    <button type="button" class="primary" id="shareVisit" hidden></button>
+    <a id="cardMake" class="secondary" href="#new" target="_blank" rel="noopener noreferrer" hidden></a>
+  </div>
+  <input id="cardLink" aria-label="Visit link" readonly spellcheck="false" hidden>
+  <p class="sr" id="cardStatus" aria-live="polite" role="status"></p>
+  <p class="error" id="cardError" role="alert"></p>
+</dialog>
+<dialog id="confirm" class="paper" aria-labelledby="confirmTitle">
+  <h1 id="confirmTitle"></h1>
+  <p id="confirmBody"></p>
+  <button id="proceed" class="primary wide"></button>
+  <button class="close" id="cancelConfirm" type="button" aria-label="Cancel" title="Cancel"><svg class="icon" aria-hidden="true"><use href="#i-cross"/></svg></button>
+  <p class="error" role="alert" id="confirmError"></p>
+</dialog>
+<script src="assets/three.js"></script>
+<script src="locale.js"></script>
+<script src="scene.js"></script>
+<script src="ornaments.js"></script>
+<script src="tree.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

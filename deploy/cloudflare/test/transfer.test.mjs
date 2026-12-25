@@ -1,0 +1,43 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {randomBytes,createHash} from 'node:crypto';
+import {readFile} from 'node:fs/promises';
+const base='http://127.0.0.1:8978',token=()=>randomBytes(32).toString('base64url');
+const hash=s=>createHash('sha256').update(s).digest('hex');
+async function send(path,data,status,headers={}){
+ const r=await fetch(base+path,{method:'POST',redirect:'error',headers:{origin:base,'content-type':'application/json',...headers},body:JSON.stringify(data)});
+ if(r.status!==status)throw Error(path+' expected '+status+' received '+r.status+' '+(await r.text()).slice(0,130));
+ return r;
+}
+test('import once, keep owner and guest, upload, enforce privacy, create in isolation',async()=>{
+ const manage=token(),visit=token(),root='12'.repeat(16);
+ const data={trees:[{id:root,visit_key:visit,visit_hash:hash(visit),manage_hash:hash(manage),photos_allowed:1,created_at:Date.now()}],contributions:[],creations:[],root};
+ assert.match(process.env.TEST_IMPORT_KEY || '',/^[0-9a-f]{64}$/);
+ const authorization='Bearer '+process.env.TEST_IMPORT_KEY;
+ await send('/_move',data,404);
+ const imported=await (await send('/_move',data,200,{authorization})).json();
+ assert.equal(imported.check,hash(JSON.stringify(data)));
+ await send('/_move',data,200,{authorization});
+ await send('/_move',{...data,root:'bogus'},404,{authorization});
+ const api=(b,status=200,cookie='')=>send('/api/tree',b,status,{cookie});
+ const guest=await api({visit,action:'read'});
+ const cookie=guest.headers.get('set-cookie').split(';')[0];
+ assert.equal((await guest.json()).owner,false);
+ assert.equal((await (await api({manage,action:'read'})).json()).owner,true);
+ await api({manage,action:'discardEmpty',confirm:true},403);
+ const photo='data:image/webp;base64,'+(await readFile('../../public/assets/ornaments/bell.webp')).toString('base64');
+ const payload={visit,action:'save',slot:0,style:'bell',message:'Private test',signature:'',audience:'owner',photo};
+ await api(payload,200,cookie);
+ await api({...payload,slot:2,photo:'keep'},409,cookie);
+ const check={visit,action:'photo',slot:0};
+ await api(check,404);
+ assert.equal((await api(check,200,cookie)).headers.get('content-type'),'image/webp');
+ assert.equal((await api({manage,action:'photo',slot:0})).headers.get('content-type'),'image/webp');
+ const owner=token();
+ await send('/api/trees',{ownerDigest:hash(owner)},201);
+ await send('/api/trees',{ownerDigest:hash(owner)},200);
+ await api({manage:owner,visit,action:'read'},403);
+ await api({manage:owner,action:'photo',slot:0},404);
+ await api({manage:owner,action:'discardEmpty',confirm:true});
+ await api({manage:owner,action:'read'},404);
+});

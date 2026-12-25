@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Christmas Tree · Private setup</title>
+<style>
+:root { color-scheme: light; color:#36291e; background:#f7efdf; font:17px/1.5 Georgia,serif }
+main { margin:8vh auto; width:min(36rem,90vw) }
+h1 { font-weight:normal; margin-bottom:0 } h2 {font-size:1.1em; margin:1.15em 0 .4em}
+label {display:block;margin-bottom:.3rem}
+input,button {box-sizing:border-box; min-height:46px; font:inherit; border:1px solid #a17b48; border-radius:.4rem; padding:.55rem .8rem}
+input {width:100%;font:15px ui-monospace,monospace}
+button {cursor:pointer; color:#fff7e6;background:#1f4136;margin:.65rem .15rem 0 0}
+button:disabled {opacity:.65;cursor:default}
+:focus-visible {outline:3px solid #903832;outline-offset:3px}
+[role=alert]{color:#8a3328}
+</style>
+<main>
+<h1>Private owner setup</h1>
+<p>Use this local file once, after approving the hosting project and confirming its assigned domain. This page works offline. It cannot create a site or contact the host.</p>
+<label for="domain">Assigned Railway hostname, without a path</label>
+<input id="domain" autocomplete="off" spellcheck="false" autocapitalize="none">
+<button id="prepare" type="button">Prepare my private link</button>
+<p id="error" role="alert"></p>
+<section id="result" hidden>
+<h2>1. Save the private link for yourself</h2>
+<p>Keep this in a private password manager. It grants full owner access. This page forgets it when you leave. Never put it in project variables, logs or an invitation.</p>
+<input id="secret" readonly type="password" aria-label="Private owner link" autocomplete="off" spellcheck="false">
+<button type="button" id="reveal">Show link</button>
+<button type="button" id="copySecret">Copy private link</button>
+<h2>2. Give the host only this digest</h2>
+<p>Use this value for <code>XMAS_TREE_FIRST_OWNER_SHA256</code> on the first deployment. Remove the variable after verifying the owner link.</p>
+<input id="digest" readonly autocomplete="off" spellcheck="false" aria-label="Initial digest">
+<button type="button" id="copyDigest">Copy digest</button>
+<p role="status" id="status"></p>
+<p>After launch, open the private link. Use the tree’s visit link for guests.</p>
+</section>
+</main>
+<script>
+'use strict';
+const byId=id=>document.getElementById(id);
+byId('prepare').onclick=async()=>{
+  const domain=byId('domain').value.trim().toLowerCase();
+  if(location.protocol!=='file:' || !window.crypto?.subtle) {
+    byId('error').textContent='Open the local setup file directly in a browser with Web Crypto support.';
+    return;
+  }
+  if(!/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.up\.railway\.app$/.test(domain)) {
+    byId('error').textContent='Enter the exact generated hostname ending in .up.railway.app.';
+    return;
+  }
+  byId('prepare').disabled=byId('domain').disabled=true;
+  byId('error').textContent='';
+  try {
+    const bytes=crypto.getRandomValues(new Uint8Array(32));
+    const value=btoa(String.fromCharCode(...bytes)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+    const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value));
+    byId('secret').value='https://'+domain+'/#manage='+value;
+    byId('digest').value=Array.from(new Uint8Array(digest),byte=>byte.toString(16).padStart(2,'0')).join('');
+    byId('result').hidden=false;
+  } catch {
+    byId('prepare').disabled=byId('domain').disabled=false;
+    byId('error').textContent='Setup could not finish. Reopen this file before proceeding.';
+  }
+};
+byId('reveal').onclick=()=>{
+  const show=byId('secret').type==='password';
+  byId('secret').type=show?'text':'password';
+  byId('reveal').textContent=show?'Conceal link':'Show link';
+};
+async function copy(id) {
+  try {
+    await navigator.clipboard.writeText(byId(id).value);
+    byId('status').textContent=id==='secret'?'Private link copied. Save it somewhere safe.':'Digest copied.';
+  } catch {
+    if(id==='secret' && byId('secret').type==='password') byId('reveal').click();
+    byId(id).focus();byId(id).select();
+    byId('status').textContent='Copy the selected text.';
+  }
+}
+byId('copySecret').onclick=()=>copy('secret');
+byId('copyDigest').onclick=()=>copy('digest');
+addEventListener('pagehide',()=>{
+  byId('digest').value=byId('secret').value='';
+  byId('result').hidden=true;
+});
+addEventListener('pageshow',event=>{if(event.persisted) location.reload();});
+</script>
+</html>

@@ -1,0 +1,77 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {randomBytes,createHash} from 'node:crypto';
+import {DatabaseSync} from 'node:sqlite';
+import {linkSchema,codeFor} from '../src/links.mjs';
+const base='http://127.0.0.1:8978';
+const token=()=>randomBytes(32).toString('base64url');
+const hash=s=>createHash('sha256').update(s).digest('hex');
+test('codes are unique even on collision and never recycled',()=>{
+ const db=new DatabaseSync(':memory:');
+ db.exec('CREATE TABLE trees(id TEXT PRIMARY KEY);'+linkSchema);
+ const codes=new Set();
+ for(let i=0;i<250;i++){
+  const entry={id:String(i),visit_hash:hash(token())};
+  db.prepare('INSERT INTO trees(id) VALUES(?)').run(entry.id);
+  const value=codeFor(db,entry);
+  assert.match(value,/^(?=.*[A-Za-z])(?=.*[0-9])[A-Za-z0-9]{6}$/);assert.equal(codeFor(db,entry),value);codes.add(value);
+ }
+ assert.equal(codes.size,250);
+ db.exec("DELETE FROM trees WHERE id='0'");
+ const first=[...codes][0],next=['1a1a1a','8y8y8y'].find(x=>!codes.has(x));
+ let attempt=0;
+ const code=codeFor(db,{id:'1',visit_hash:hash(token())},()=>attempt++?next:first);
+ assert.equal(code,next);
+ db.close();
+});
+async function call(body,status=200,cookie=''){
+ const r=await fetch(base+(body.ownerDigest?'/api/trees':'/api/tree'),{method:'POST',headers:{'content-type':'application/json',origin:base,cookie},body:JSON.stringify(body)});
+ const raw=await r.text();
+ if(r.status!==status)throw Error('Response '+r.status+' for '+(body.action||'create')+' expected '+status+' '+(raw.startsWith('{"error"')?raw.slice(0,115):''));
+ const cookies=r.headers.getSetCookie();
+ return {...JSON.parse(raw),cookie:cookies.map(k=>k.split(';')[0]).join('; '),cookies};
+}
+test('existing links, paired IDs, private login, removal, nickname and revocation',async()=>{
+ const manage=token();
+ await call({ownerDigest:hash(manage)},201);
+ const original=await call({manage,action:'read'});
+ const old=original.visit,code=original.shortCode;
+ assert.equal(old.length,43);assert.equal(code.length,6);assert.equal(original.treeName,'');
+ const compact=await call({manage,compact:true,action:'read'});
+ assert.equal(compact.visit,code);assert.equal(compact.owner,true);
+ assert.equal(compact.cookies.length,2);
+ assert.ok(compact.cookies.every(c=>c.includes('HttpOnly')&&c.includes('Secure')&&c.includes('SameSite=Strict')));
+ const guest=await call({visit:code,action:'read'});
+ assert.equal(guest.visit,code);assert.equal(guest.owner,false);assert.equal(guest.key,undefined);
+ assert.ok(!guest.cookie.includes(manage));
+ await call({manage:code,action:'read'},403,guest.cookie);
+ await call({manage:code,action:'rename',nickname:'guest'},403,guest.cookie);
+ await call({visit:code,action:'ownerKey'},403,compact.cookie);
+ await call({visit:code,action:'rename',nickname:'intruder'},403,compact.cookie);
+ assert.equal((await call({visit:code,action:'read'},200,compact.cookie)).owner,false);
+ assert.equal((await call({manage:code,action:'ownerKey'},200,compact.cookie)).key,manage);
+ const named=await call({manage:code,action:'rename',nickname:'  Leah  '},200,compact.cookie);
+ assert.equal(named.treeName,'Leah');
+ assert.equal((await call({visit:old,action:'read'})).treeName,'Leah');
+ assert.equal((await call({visit:code,action:'read'})).treeName,'Leah');
+ assert.equal((await call({manage,action:'read'})).shortCode,code);
+ await call({manage:code,action:'rename',nickname:'   '},200,compact.cookie);
+ assert.equal((await call({visit:old,action:'read'})).treeName,'');
+ const second=token();await call({ownerDigest:hash(second),nickname:'Second'},201);
+ const other=await call({manage:second,action:'read',compact:true});
+ assert.notEqual(other.shortCode,code);assert.equal(other.treeName,'Second');
+ await call({manage:other.shortCode,action:'read'},403,compact.cookie);
+ await call({manage:code,action:'read'},403,other.cookie);
+ await call({manage:code,action:'discardEmpty',confirm:true},403,guest.cookie);
+ const changed=await call({manage:code,action:'rotateVisit',compact:true},200,compact.cookie);
+ assert.notEqual(changed.shortCode,code);
+ await call({visit:old,action:'read'},404);await call({visit:code,action:'read'},404);
+ assert.equal((await call({manage:code,action:'read'},200,compact.cookie)).shortCode,changed.shortCode);
+ const rotated=await call({manage:changed.shortCode,compact:true,action:'rotateManage'},200,compact.cookie);
+ await call({manage,action:'read'},404);
+ await call({manage:changed.shortCode,action:'read'},403,compact.cookie);
+ assert.equal((await call({manage:changed.shortCode,action:'read'},200,rotated.cookie)).owner,true);
+ await call({manage:changed.shortCode,action:'discardEmpty',confirm:true},200,rotated.cookie);
+ await call({visit:changed.shortCode,action:'read'},404);
+ await call({manage:second,action:'discardEmpty',confirm:true});
+});
